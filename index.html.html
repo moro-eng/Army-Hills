@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Army Hills | القيادة العسكرية</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --bg-dark: #0b0e0b;
+            --olive-dark: #1d261d;
+            --olive-main: #3d4f28;
+            --gold: #d4af37;
+            --fire: #ff5e00;
+        }
+        * {
+            font-family: 'Cairo', sans-serif;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: var(--bg-dark);
+            color: #f3f4f6;
+            overflow-x: hidden;
+            margin: 0;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0e0b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3d4f28;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d4af37;
+        }
+
+        /* Breaking News Ticker */
+        @keyframes marquee {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(100%); }
+        }
+        .ticker-wrap {
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        .ticker-move {
+            display: inline-block;
+            padding-right: 100%;
+            animation: marquee 28s linear infinite;
+        }
+        .ticker-move:hover {
+            animation-play-state: paused;
+        }
+
+        /* Glowing Title */
+        .army-glow {
+            text-shadow: 0 0 15px rgba(255, 94, 0, 0.7), 0 0 35px rgba(212, 175, 55, 0.6), 0 4px 10px #000;
+            letter-spacing: 2px;
+        }
+
+        /* Social Neon Hover Effects */
+        .social-btn {
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .social-discord:hover {
+            color: #5865F2;
+            border-color: #5865F2;
+            box-shadow: 0 0 20px rgba(88, 101, 242, 0.7);
+            transform: translateY(-4px);
+        }
+        .social-whatsapp:hover {
+            color: #25D366;
+            border-color: #25D366;
+            box-shadow: 0 0 20px rgba(37, 211, 102, 0.7);
+            transform: translateY(-4px);
+        }
+        .social-facebook:hover {
+            color: #1877F2;
+            border-color: #1877F2;
+            box-shadow: 0 0 20px rgba(24, 119, 242, 0.7);
+            transform: translateY(-4px);
+        }
+        .social-tiktok:hover {
+            color: #ff0050;
+            border-color: #00f2ea;
+            box-shadow: 0 0 20px rgba(0, 242, 234, 0.6), 0 0 25px rgba(255, 0, 80, 0.5);
+            transform: translateY(-4px);
+        }
+        .social-youtube:hover {
+            color: #FF0000;
+            border-color: #FF0000;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.7);
+            transform: translateY(-4px);
+        }
+
+        /* Card Military Style */
+        .mil-card {
+            background: linear-gradient(145deg, rgba(22, 28, 22, 0.95), rgba(11, 14, 11, 0.98));
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+        .mil-card:hover {
+            border-color: rgba(212, 175, 55, 0.55);
+        }
+        .sidebar-transition {
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Breaking News Ticker -->
+    <div id="news-ticker-bar" class="bg-gradient-to-l from-[#1f1209] via-[#2b1508] to-[#1f1209] border-b border-orange-500/40 text-orange-100 py-2 px-4 flex items-center relative z-40">
+        <div class="bg-orange-600 text-white text-xs font-extrabold px-3 py-1 rounded ml-3 shrink-0 flex items-center gap-1 shadow-lg animate-pulse">
+            <i class="fa-solid fa-bullhorn"></i>
+            <span>عاجل</span>
+        </div>
+        <div class="ticker-wrap w-full overflow-hidden">
+            <div id="news-ticker-text" class="ticker-move font-bold text-sm tracking-wide">
+                مرحباً بكم في الموقع الرسمي لـ Army Hills — استعدوا للفعاليات والتدريبات العسكرية القادمة!
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Floating Navigation Button -->
+    <header class="fixed top-12 right-4 z-50 flex items-center gap-3">
+        <button id="menu-open-btn" class="bg-[#141a14]/90 backdrop-blur-md hover:bg-[#2a3622] text-[#d4af37] border border-[#d4af37]/50 p-3 rounded-xl shadow-[0_0_20px_rgba(0,0,0,0.8)] transition flex items-center gap-2 font-bold">
+            <i class="fa-solid fa-bars text-xl"></i>
+            <span class="hidden sm:inline text-sm">القائمة</span>
+        </button>
+    </header>
+
+    <!-- Slide-Out Tactical Sidebar Menu -->
+    <div id="sidebar-overlay" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity duration-300"></div>
+    <aside id="sidebar-menu" class="fixed top-0 right-0 h-full w-72 bg-[#0f140f] border-l border-[#d4af37]/30 z-50 transform translate-x-full sidebar-transition flex flex-col shadow-2xl">
+        <div class="p-6 border-b border-[#d4af37]/20 flex items-center justify-between">
+            <div>
+                <h2 class="text-2xl font-black text-[#d4af37] tracking-wider">Army Hills</h2>
+                <p class="text-xs text-gray-400">بوابة القيادة العسكرية</p>
+            </div>
+            <button id="menu-close-btn" class="text-gray-400 hover:text-white p-2 rounded-lg hover:bg-white/10">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+        </div>
+        <nav class="p-4 flex-1 space-y-2">
+            <button data-page="home" class="nav-link w-full text-right px-4 py-3 rounded-xl flex items-center gap-3 font-bold transition bg-[#d4af37]/15 text-[#d4af37] border border-[#d4af37]/30">
+                <i class="fa-solid fa-house w-5 text-center"></i> الرئيسية
+            </button>
+            <button data-page="events" class="nav-link w-full text-right px-4 py-3 rounded-xl flex items-center gap-3 font-bold transition text-gray-300 hover:bg-white/5 hover:text-white">
+                <i class="fa-solid fa-calendar-check w-5 text-center"></i> الفعاليات والتدريبات والتصويتات
+            </button>
+            <button data-page="vote-best" class="nav-link w-full text-right px-4 py-3 rounded-xl flex items-center gap-3 font-bold transition text-gray-300 hover:bg-white/5 hover:text-white">
+                <i class="fa-solid fa-trophy w-5 text-center"></i> صوّت للأفضل
+            </button>
+            <button data-page="applications" class="nav-link w-full text-right px-4 py-3 rounded-xl flex items-center gap-3 font-bold transition text-gray-300 hover:bg-white/5 hover:text-white">
+                <i class="fa-solid fa-file-signature w-5 text-center"></i> التقديمات
+            </button>
+        </nav>
+        <div class="p-4 border-t border-white/10 text-center text-xs text-gray-500">
+            <i class="fa-solid fa-shield-halved ml-1 text-[#d4af37]"></i> نظام Army Hills التكتيكي
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 w-full">
+
+        <!-- ==================== PAGE 1: HOME ==================== -->
+        <section id="page-home" class="page-section fade-in">
+            <!-- Hero Section with Background Video (video_1.mp4) -->
+            <div class="relative w-full h-[60vh] min-h-[420px] max-h-[620px] overflow-hidden border-b-2 border-[#d4af37]/40 bg-black flex items-center justify-center">
+                <video
+                    id="hero-bg-video"
+                    class="absolute inset-0 w-full h-full object-cover"
+                    src="video_1.mp4"
+                    autoplay
+                    loop
+                    muted
+                    playsinline
+                    preload="auto">
+                </video>
+                <div class="absolute inset-0 bg-gradient-to-t from-[#0b0e0b] via-black/35 to-black/50 pointer-events-none"></div>
+                <div class="relative z-10 text-center px-4 select-none">
+                    <div class="inline-flex items-center gap-2 bg-black/50 backdrop-blur-sm border border-[#d4af37]/40 text-[#d4af37] px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold mb-4">
+                        <i class="fa-solid fa-crosshairs text-orange-500"></i>
+                        القوة • الانضباط • السيادة
+                    </div>
+                    <h1 class="text-5xl sm:text-7xl md:text-8xl font-black text-white army-glow tracking-wider opacity-95 drop-shadow-[0_6px_18px_rgba(0,0,0,0.9)]" dir="ltr">
+                        Army Hills
+                    </h1>
+                    <p class="mt-4 text-gray-200 text-sm sm:text-lg max-w-xl mx-auto font-semibold drop-shadow-md">
+                        المركز الرسمي لقيادة الجيش، عرض الرتب العليا، تصنيف نخبة الجنود، الفعاليات والتصويتات.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Content Container -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-16">
+
+                <!-- 1. High Ranks Section -->
+                <div>
+                    <div class="flex items-center gap-3 mb-6 border-r-4 border-[#d4af37] pr-4">
+                        <i class="fa-solid fa-crown text-[#d4af37] text-2xl"></i>
+                        <div>
+                            <h2 class="text-2xl sm:text-3xl font-black text-white">الرتب العليا بالجيش</h2>
+                            <p class="text-gray-400 text-sm">قادة القطاعات والأركان العامة لـ Army Hills</p>
+                        </div>
+                    </div>
+                    <div id="high-ranks-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+
+                <!-- 2. Top 10 Soldiers Section -->
+                <div>
+                    <div class="flex items-center gap-3 mb-6 border-r-4 border-orange-500 pr-4">
+                        <i class="fa-solid fa-medal text-orange-500 text-2xl"></i>
+                        <div>
+                            <h2 class="text-2xl sm:text-3xl font-black text-white">أفضل 10 جنود بالفصيل</h2>
+                            <p class="text-gray-400 text-sm">ترتيب النخبة حسب التقييم القتالي والانضباط</p>
+                        </div>
+                    </div>
+                    <div id="top-soldiers-list" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+
+                <!-- 3. Interactive Charts Section -->
+                <div>
+                    <div class="flex items-center gap-3 mb-6 border-r-4 border-emerald-500 pr-4">
+                        <i class="fa-solid fa-chart-column text-emerald-400 text-2xl"></i>
+                        <div>
+                            <h2 class="text-2xl sm:text-3xl font-black text-white">التحليل البياني التفاعلي</h2>
+                            <p class="text-gray-400 text-sm">إحصائيات تقييم الجنود العشرة الأوائل والتقييم العام للجيش</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Bar Chart -->
+                        <div class="lg:col-span-2 mil-card rounded-2xl p-5">
+                            <h3 class="text-lg font-bold text-[#d4af37] mb-4 flex items-center gap-2">
+                                <i class="fa-solid fa-ranking-star"></i> تقييم أفضل 10 جنود
+                            </h3>
+                            <div class="relative h-72 w-full">
+                                <canvas id="soldiersBarChart"></canvas>
+                            </div>
+                        </div>
+                        <!-- Donut Gauge Chart -->
+                        <div class="mil-card rounded-2xl p-5 flex flex-col items-center justify-center">
+                            <h3 class="text-lg font-bold text-[#d4af37] mb-4 flex items-center gap-2">
+                                <i class="fa-solid fa-gauge-high"></i> التقييم العام للجيش
+                            </h3>
+                            <div class="relative h-56 w-56 flex items-center justify-center">
+                                <canvas id="armyGaugeChart"></canvas>
+                                <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                                    <span id="army-rating-value" class="text-4xl font-black text-white">92</span>
+                                    <span class="text-xs text-gray-400 font-bold">من 100</span>
+                                </div>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-4 text-center">مؤشر الجاهزية والكفاءة العامة للفصيل</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== PAGE 2: EVENTS, TRAINING & POLLS ==================== -->
+        <section id="page-events" class="page-section hidden fade-in max-w-6xl mx-auto px-4 sm:px-6 pt-24 pb-16 space-y-14">
+            <div class="text-center mb-8">
+                <h1 class="text-3xl sm:text-4xl font-black text-white mb-2">الفعاليات والتدريبات والتصويتات</h1>
+                <p class="text-gray-400">تابع أحدث المهام، الجداول التدريبية، وشارك برأيك في القرارات العسكرية</p>
+            </div>
+
+            <!-- Events List -->
+            <div>
+                <div class="flex items-center gap-3 mb-5 border-r-4 border-orange-500 pr-4">
+                    <h2 class="text-2xl font-black text-white">الفعاليات العسكرية</h2>
+                    <span class="bg-orange-600/20 text-orange-400 border border-orange-500/40 text-xs font-bold px-3 py-1 rounded-full">فعالية</span>
+                </div>
+                <div id="events-list" class="space-y-4">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+
+            <!-- Trainings List -->
+            <div>
+                <div class="flex items-center gap-3 mb-5 border-r-4 border-emerald-500 pr-4">
+                    <h2 class="text-2xl font-black text-white">قائمة التدريبات</h2>
+                    <span class="bg-emerald-600/20 text-emerald-400 border border-emerald-500/40 text-xs font-bold px-3 py-1 rounded-full">تدريب</span>
+                </div>
+                <div id="trainings-list" class="space-y-4">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+
+            <!-- Suggestion Polls -->
+            <div>
+                <div class="flex items-center gap-3 mb-5 border-r-4 border-[#d4af37] pr-4">
+                    <h2 class="text-2xl font-black text-white">تصويتات الاقتراحات</h2>
+                    <span class="bg-[#d4af37]/20 text-[#d4af37] border border-[#d4af37]/40 text-xs font-bold px-3 py-1 rounded-full">مفتوح للتصويت</span>
+                </div>
+                <div id="polls-list" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== PAGE 3: VOTE FOR THE BEST ==================== -->
+        <section id="page-vote-best" class="page-section hidden fade-in max-w-6xl mx-auto px-4 sm:px-6 pt-24 pb-16">
+            <div class="text-center mb-10">
+                <span class="inline-block bg-[#d4af37]/15 text-[#d4af37] border border-[#d4af37]/30 px-4 py-1 rounded-full text-xs font-bold mb-3">
+                    <i class="fa-solid fa-trophy ml-1"></i> تكريم الأبطال
+                </span>
+                <h1 class="text-3xl sm:text-4xl font-black text-white mb-2">صوّت للأفضل</h1>
+                <p class="text-gray-400">اختر الجندي أو القائد الذي يستحق التقدير — التصويت مقيد باسمك ورتبتك لمنع التكرار</p>
+            </div>
+            <div id="candidates-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Rendered dynamically -->
+            </div>
+        </section>
+
+        <!-- ==================== PAGE 4: APPLICATIONS / RECRUITMENT ==================== -->
+        <section id="page-applications" class="page-section hidden fade-in max-w-6xl mx-auto px-4 sm:px-6 pt-24 pb-16">
+            <div class="text-center mb-10">
+                <span class="inline-block bg-emerald-600/20 text-emerald-400 border border-emerald-500/40 px-4 py-1 rounded-full text-xs font-bold mb-3">
+                    <i class="fa-solid fa-user-plus ml-1"></i> انضم إلينا
+                </span>
+                <h1 class="text-3xl sm:text-4xl font-black text-white mb-2">التقديمات للفرق</h1>
+                <p class="text-gray-400">تصفح إعلانات التجنيد المفتوحة وقدّم طلبك الآن عبر الروابط الرسمية</p>
+            </div>
+            <div id="applications-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Rendered dynamically -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer with Glowing Social Links -->
+    <footer class="bg-[#070907] border-t border-[#d4af37]/20 py-10 px-4 mt-auto">
+        <div class="max-w-5xl mx-auto flex flex-col items-center gap-6">
+            <div class="text-center">
+                <h3 class="text-xl font-black text-[#d4af37] tracking-wider" dir="ltr">Army Hills</h3>
+                <p class="text-xs text-gray-500 mt-1">تواصل معنا عبر القنوات الرسمية</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-4">
+                <a id="social-discord" href="#" target="_blank" rel="noopener" class="social-btn social-discord w-12 h-12 rounded-2xl bg-[#141a14] flex items-center justify-center text-gray-300 text-xl" title="Discord">
+                    <i class="fa-brands fa-discord"></i>
+                </a>
+                <a id="social-whatsapp" href="#" target="_blank" rel="noopener" class="social-btn social-whatsapp w-12 h-12 rounded-2xl bg-[#141a14] flex items-center justify-center text-gray-300 text-xl" title="WhatsApp">
+                    <i class="fa-brands fa-whatsapp"></i>
+                </a>
+                <a id="social-facebook" href="#" target="_blank" rel="noopener" class="social-btn social-facebook w-12 h-12 rounded-2xl bg-[#141a14] flex items-center justify-center text-gray-300 text-xl" title="Facebook">
+                    <i class="fa-brands fa-facebook-f"></i>
+                </a>
+                <a id="social-tiktok" href="#" target="_blank" rel="noopener" class="social-btn social-tiktok w-12 h-12 rounded-2xl bg-[#141a14] flex items-center justify-center text-gray-300 text-xl" title="TikTok">
+                    <i class="fa-brands fa-tiktok"></i>
+                </a>
+                <a id="social-youtube" href="#" target="_blank" rel="noopener" class="social-btn social-youtube w-12 h-12 rounded-2xl bg-[#141a14] flex items-center justify-center text-gray-300 text-xl" title="YouTube">
+                    <i class="fa-brands fa-youtube"></i>
+                </a>
+            </div>
+            <div class="w-full flex items-center justify-center gap-2 text-xs text-gray-600 pt-4 border-t border-white/5 relative">
+                <span id="copyright-trigger" class="cursor-default select-none">© 2026 Army Hills — جميع الحقوق محفوظة</span>
+                <!-- Very subtle hidden admin trigger icon -->
+                <button id="hidden-admin-trigger" class="text-gray-800 hover:text-gray-600 transition text-[10px] opacity-30 hover:opacity-80" title="">
+                    <i class="fa-solid fa-lock"></i>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- Anti-Cheat Voting Modal -->
+    <div id="vote-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
+        <div class="mil-card w-full max-w-md rounded-2xl p-6 relative fade-in">
+            <button onclick="closeVoteModal()" class="absolute top-4 left-4 text-gray-400 hover:text-white">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-orange-600/20 text-orange-400 flex items-center justify-center border border-orange-500/30">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-black text-white">تأكيد التصويت</h3>
+                    <p id="vote-modal-subtitle" class="text-xs text-gray-400">نظام حماية ضد التصويت الوهمي</p>
+                </div>
+            </div>
+            <form id="vote-form" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-bold text-gray-300 mb-1">الاسم داخل اللعبة <span class="text-red-500">*</span></label>
+                    <input type="text" id="voter-name" required placeholder="مثال: Commander_Ali" class="w-full bg-[#0b0e0b] border border-white/15 rounded-xl px-4 py-2.5 text-white focus:border-[#d4af37] focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-gray-300 mb-1">الرتبة داخل الجيش <span class="text-red-500">*</span></label>
+                    <input type="text" id="voter-rank" required placeholder="مثال: رقيب أول / عقيد / جندي 5" class="w-full bg-[#0b0e0b] border border-white/15 rounded-xl px-4 py-2.5 text-white focus:border-[#d4af37] focus:outline-none">
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-l from-[#d4af37] to-amber-600 hover:brightness-110 text-black font-black py-3 rounded-xl transition shadow-lg">
+                    إرسال التصويت وتوثيقه
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard Full Modal -->
+    <div id="admin-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-[70] hidden items-center justify-center p-2 sm:p-4">
+        <div class="bg-[#0f140f] border border-[#d4af37]/40 w-full max-w-6xl h-[92vh] rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+            <!-- Admin Header -->
+            <div class="bg-[#151c15] border-b border-[#d4af37]/30 p-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-user-shield text-[#d4af37] text-2xl"></i>
+                    <div>
+                        <h2 class="font-black text-white text-lg">لوحة تحكم الإدارة — Army Hills</h2>
+                        <p id="admin-user-email" class="text-xs text-emerald-400 font-semibold"></p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="admin-signout-btn" class="hidden bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white border border-red-500/30 px-3 py-1.5 rounded-lg text-xs font-bold transition">
+                        تسجيل الخروج
+                    </button>
+                    <button onclick="closeAdminModal()" class="text-gray-400 hover:text-white p-2">
+                        <i class="fa-solid fa-xmark text-xl"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Admin Auth Gate -->
+            <div id="admin-auth-gate" class="flex-1 flex flex-col items-center justify-center p-8 text-center">
+                <div class="w-16 h-16 rounded-2xl bg-[#d4af37]/15 border border-[#d4af37]/40 flex items-center justify-center text-[#d4af37] text-3xl mb-4">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <h3 class="text-2xl font-black text-white mb-2">منطقة محظورة للإدارة فقط</h3>
+                <p class="text-gray-400 text-sm max-w-md mb-6">الدخول مقصور حصرياً على حساب المسؤول المعتمد لتعديل محتوى الموقع ومشاهدة سجلات التصويت.</p>
+                <button id="admin-google-login-btn" class="bg-white hover:bg-gray-100 text-gray-900 font-bold px-6 py-3 rounded-xl flex items-center gap-3 shadow-lg transition">
+                    <i class="fa-brands fa-google text-red-500 text-xl"></i>
+                    <span>تسجيل الدخول بحساب Google</span>
+                </button>
+                <p id="admin-auth-error" class="text-red-400 text-sm font-bold mt-4 hidden"></p>
+            </div>
+
+            <!-- Admin Workspace (Hidden until authorized) -->
+            <div id="admin-workspace" class="hidden flex-1 flex flex-col overflow-hidden">
+                <!-- Tabs -->
+                <div class="flex overflow-x-auto bg-[#0b0e0b] border-b border-white/10 p-2 gap-2 shrink-0">
+                    <button data-tab="settings" class="admin-tab px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[#d4af37] text-black shrink-0">الإعدادات والشريط</button>
+                    <button data-tab="ranks" class="admin-tab px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-gray-300 hover:bg-white/5 shrink-0">الرتب العليا</button>
+                    <button data-tab="soldiers" class="admin-tab px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-gray-300 hover:bg-white/5 shrink-0">أفضل 10 جنود</button>
+                    <button data-tab="events" class="admin-tab px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-gray-300 hover:bg-white/5 shrink-0">الفعاليات والتدريبات</button>
+                    <button data-tab="polls" class="admin-tab px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-gray-300 hover:bg-white/5 shrink-0">التصويتات (الاقتراحات)</button>
+                    <button data-tab="candidates" class="admin-tab px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-gray-300 hover:bg-white/5 shrink-0">صوّت للأفضل</button>
+                    <button data-tab="applications" class="admin-tab px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-gray-300 hover:bg-white/5 shrink-0">التقديمات</button>
+                </div>
+
+                <!-- Tab Content Container -->
+                <div id="admin-tab-content" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Voters Log Modal -->
+    <div id="voters-log-modal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-[80] hidden items-center justify-center p-4">
+        <div class="mil-card w-full max-w-2xl max-h-[80vh] rounded-2xl flex flex-col overflow-hidden">
+            <div class="p-4 border-b border-white/10 flex items-center justify-between bg-[#151c15]">
+                <h3 id="voters-log-title" class="font-black text-[#d4af37] text-lg">سجل المصوّتين</h3>
+                <button onclick="document.getElementById('voters-log-modal').classList.add('hidden'); document.getElementById('voters-log-modal').classList.remove('flex');" class="text-gray-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <div id="voters-log-body" class="p-4 overflow-y-auto flex-1">
+                <!-- Table rendered dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-[#141a14] border border-[#d4af37] text-white px-6 py-3 rounded-xl shadow-2xl z-[90] hidden items-center gap-3 font-bold text-sm">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+        <span id="toast-msg"></span>
+    </div>
+
+    <!-- ==================== FIREBASE & APP LOGIC ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const ADMIN_EMAIL = 'alim22e13@gmail.com';
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'army-hills-app';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+        let app, auth, db;
+        let currentUser = null;
+        let isAdmin = false;
+
+        // App State (in-memory synced with Firestore)
+        const state = {
+            settings: {
+                tickerText: 'مرحباً بكم في الموقع الرسمي لـ Army Hills — استعدوا للفعاليات والتدريبات العسكرية القادمة!',
+                tickerEnabled: true,
+                armyRating: 92,
+                discord: '#', whatsapp: '#', facebook: '#', tiktok: '#', youtube: '#'
+            },
+            highRanks: [],
+            topSoldiers: [],
+            events: [],
+            polls: [],
+            candidates: [],
+            applications: [],
+            votedIds: new Set()
+        };
+
+        let barChartInstance = null;
+        let gaugeChartInstance = null;
+        let pendingVote = null; // { type: 'poll'|'candidate', id, choice }
+
+        // Helper: Toast
+        window.showToast = (msg, isError = false) => {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            document.getElementById('toast-msg').textContent = msg;
+            icon.className = isError ? 'fa-solid fa-triangle-exclamation text-red-400 text-lg' : 'fa-solid fa-circle-check text-emerald-400 text-lg';
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3500);
+        };
+
+        // Helper: Sidebar Navigation
+        const sidebar = document.getElementById('sidebar-menu');
+        const overlay = document.getElementById('sidebar-overlay');
+        function toggleSidebar(open) {
+            if (open) {
+                overlay.classList.remove('hidden');
+                setTimeout(() => overlay.classList.remove('opacity-0'), 10);
+                sidebar.classList.remove('translate-x-full');
+            } else {
+                overlay.classList.add('opacity-0');
+                sidebar.classList.add('translate-x-full');
+                setTimeout(() => overlay.classList.add('hidden'), 300);
+            }
+        }
+        document.getElementById('menu-open-btn').addEventListener('click', () => toggleSidebar(true));
+        document.getElementById('menu-close-btn').addEventListener('click', () => toggleSidebar(false));
+        overlay.addEventListener('click', () => toggleSidebar(false));
+
+        document.querySelectorAll('.nav-link').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const page = btn.dataset.page;
+                document.querySelectorAll('.page-section').forEach(sec => sec.classList.add('hidden'));
+                document.getElementById(`page-${page}`).classList.remove('hidden');
+                document.querySelectorAll('.nav-link').forEach(b => {
+                    b.className = 'nav-link w-full text-right px-4 py-3 rounded-xl flex items-center gap-3 font-bold transition text-gray-300 hover:bg-white/5 hover:text-white';
+                });
+                btn.className = 'nav-link w-full text-right px-4 py-3 rounded-xl flex items-center gap-3 font-bold transition bg-[#d4af37]/15 text-[#d4af37] border border-[#d4af37]/30';
+                toggleSidebar(false);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        });
+
+        // Hidden Admin Triggers
+        document.getElementById('hidden-admin-trigger').addEventListener('click', openAdminModal);
+        document.getElementById('copyright-trigger').addEventListener('dblclick', openAdminModal);
+
+        function openAdminModal() {
+            const modal = document.getElementById('admin-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        window.closeAdminModal = () => {
+            const modal = document.getElementById('admin-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+        window.closeVoteModal = () => {
+            const modal = document.getElementById('vote-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pendingVote = null;
+        };
+
+        // Initial Sample Data (Fallback & Seeder)
+        const sampleData = {
+            highRanks: [
+                { name: 'أحمد القائد', role: 'قائد الجيش', color: '#d4af37', order: 1 },
+                { name: 'كريم النائب', role: 'نائب الجيش', color: '#f97316', order: 2 },
+                { name: 'سيف العقيد', role: 'عقيد عام', color: '#ef4444', order: 3 },
+                { name: 'طارق الفريق', role: 'فريق', color: '#3b82f6', order: 4 },
+                { name: 'عمر اللواء', role: 'لواء', color: '#10b981', order: 5 }
+            ],
+            topSoldiers: [
+                { name: 'Ghost_X', rating: 98, level: 8, top3: 1 },
+                { name: 'Sniper_EG', rating: 95, level: 8, top3: 2 },
+                { name: 'Viper_99', rating: 92, level: 7, top3: 3 },
+                { name: 'Falcon_Pro', rating: 88, level: 7, top3: 0 },
+                { name: 'Shadow_Ops', rating: 85, level: 6, top3: 0 },
+                { name: 'Wolf_AH', rating: 83, level: 6, top3: 0 },
+                { name: 'Delta_One', rating: 80, level: 5, top3: 0 },
+                { name: 'Iron_Fist', rating: 78, level: 5, top3: 0 },
+                { name: 'Thunder_K', rating: 75, level: 4, top3: 0 },
+                { name: 'Raptor_7', rating: 72, level: 3, top3: 0 }
+            ],
+            events: [
+                { type: 'فعالية', title: 'بطولة السيطرة الكبرى على الخريطة', date: 'الجمعة الساعة 9:00 مساءً', description: 'منافسة تكتيكية شاملة بين جميع الكتائب على جوائز وأوسمة رفيعة.', image: 'https://placehold.co/600x360/1a221a/d4af37?text=Army+Hills+Event' },
+                { type: 'تدريب', title: 'تدريب الإنزال الجوي والتكتيك الليلي', date: 'الأربعاء الساعة 8:30 مساءً', description: 'تدريب عملي إلزامي لتحسين سرعة الاستجابة والتنسيق بين الفرق.', image: 'https://placehold.co/600x360/132018/10b981?text=Night+Training' }
+            ],
+            polls: [
+                { question: 'هل تؤيد إضافة تدريب قناصة أسبوعي كل يوم ثلاثاء؟', support: 14, reject: 3, abstain: 2, voters: [] }
+            ],
+            candidates: [
+                { name: 'Ghost_X', image: 'https://placehold.co/400x400/182018/d4af37?text=Ghost_X', votes: 18, voters: [] },
+                { name: 'Sniper_EG', image: 'https://placehold.co/400x400/182018/ff5e00?text=Sniper_EG', votes: 12, voters: [] }
+            ],
+            applications: [
+                { title: 'فتح باب التقديم لفرقة النخبة (Alpha)', description: 'مطلوب لاعبين ذوي خبرة تكتيكية عالية والتزام كامل بمواعيد التدريب.', image: 'https://placehold.co/600x360/182018/d4af37?text=Join+Alpha+Squad', link: 'https://discord.com' }
+            ]
+        };
+
+        // Initialize Firebase
+        async function initFirebase() {
+            if (!firebaseConfig) {
+                // Local demo mode if config missing
+                state.highRanks = sampleData.highRanks.map((d, i) => ({ id: 'hr'+i, ...d }));
+                state.topSoldiers = sampleData.topSoldiers.map((d, i) => ({ id: 'ts'+i, ...d }));
+                state.events = sampleData.events.map((d, i) => ({ id: 'ev'+i, ...d }));
+                state.polls = sampleData.polls.map((d, i) => ({ id: 'pl'+i, ...d }));
+                state.candidates = sampleData.candidates.map((d, i) => ({ id: 'cd'+i, ...d }));
+                state.applications = sampleData.applications.map((d, i) => ({ id: 'ap'+i, ...d }));
+                renderAllPublic();
+                return;
+            }
+            app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (e) {
+                console.error('Auth error:', e);
+            }
+
+            onAuthStateChanged(auth, async (user) => {
+                currentUser = user;
+                if (!user) return;
+
+                // Check Admin Authorization
+                if (user.email === ADMIN_EMAIL) {
+                    isAdmin = true;
+                    document.getElementById('admin-auth-gate').classList.add('hidden');
+                    document.getElementById('admin-workspace').classList.remove('hidden');
+                    document.getElementById('admin-signout-btn').classList.remove('hidden');
+                    document.getElementById('admin-user-email').textContent = `مسؤول معتمد: ${user.email}`;
+                    renderAdminTab('settings');
+                } else {
+                    isAdmin = false;
+                    document.getElementById('admin-auth-gate').classList.remove('hidden');
+                    document.getElementById('admin-workspace').classList.add('hidden');
+                    document.getElementById('admin-signout-btn').classList.add('hidden');
+                    document.getElementById('admin-user-email').textContent = '';
+                }
+
+                await seedIfEmpty();
+                subscribeAll();
+            });
+        }
+
+        function pubCol(name) {
+            return collection(db, 'artifacts', appId, 'public', 'data', name);
+        }
+        function pubDoc(name, id) {
+            return doc(db, 'artifacts', appId, 'public', 'data', name, id);
+        }
+
+        async function seedIfEmpty() {
+            if (!currentUser) return;
+            try {
+                const hrSnap = await getDocs(pubCol('highRanks'));
+                if (hrSnap.empty) {
+                    for (const item of sampleData.highRanks) await addDoc(pubCol('highRanks'), item);
+                    for (const item of sampleData.topSoldiers) await addDoc(pubCol('topSoldiers'), item);
+                    for (const item of sampleData.events) await addDoc(pubCol('events'), item);
+                    for (const item of sampleData.polls) await addDoc(pubCol('polls'), item);
+                    for (const item of sampleData.candidates) await addDoc(pubCol('candidates'), item);
+                    for (const item of sampleData.applications) await addDoc(pubCol('applications'), item);
+                    await setDoc(pubDoc('settings', 'main'), state.settings);
+                }
+            } catch (e) {
+                console.log('Seed skipped or error:', e.message);
+            }
+        }
+
+        function subscribeAll() {
+            if (!currentUser) return;
+            const onErr = (err) => console.error('Snapshot error:', err);
+
+            onSnapshot(pubDoc('settings', 'main'), (snap) => {
+                if (snap.exists()) state.settings = { ...state.settings, ...snap.data() };
+                renderSettings();
+                renderCharts();
+            }, onErr);
+
+            onSnapshot(pubCol('highRanks'), (snap) => {
+                state.highRanks = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (a.order||99) - (b.order||99));
+                renderHighRanks();
+            }, onErr);
+
+            onSnapshot(pubCol('topSoldiers'), (snap) => {
+                state.topSoldiers = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.rating||0) - (a.rating||0));
+                renderTopSoldiers();
+                renderCharts();
+            }, onErr);
+
+            onSnapshot(pubCol('events'), (snap) => {
+                state.events = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderEvents();
+            }, onErr);
+
+            onSnapshot(pubCol('polls'), (snap) => {
+                state.polls = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderPolls();
+            }, onErr);
+
+            onSnapshot(pubCol('candidates'), (snap) => {
+                state.candidates = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.votes||0) - (a.votes||0));
+                renderCandidates();
+            }, onErr);
+
+            onSnapshot(pubCol('applications'), (snap) => {
+                state.applications = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderApplications();
+            }, onErr);
+        }
+
+        // Google Admin Sign-In
+        document.getElementById('admin-google-login-btn').addEventListener('click', async () => {
+            const errEl = document.getElementById('admin-auth-error');
+            errEl.classList.add('hidden');
+            try {
+                const provider = new GoogleAuthProvider();
+                const res = await signInWithPopup(auth, provider);
+                if (res.user.email !== ADMIN_EMAIL) {
+                    await signOut(auth);
+                    errEl.textContent = 'غير مصرح لك بالدخول! هذا الحساب ليس حساب المسؤول.';
+                    errEl.classList.remove('hidden');
+                    showToast('تم رفض الدخول — غير مصرح', true);
+                } else {
+                    showToast('تم تسجيل دخول المسؤول بنجاح');
+                }
+            } catch (e) {
+                errEl.textContent = 'تعذر تسجيل الدخول: ' + e.message;
+                errEl.classList.remove('hidden');
+            }
+        });
+
+        document.getElementById('admin-signout-btn').addEventListener('click', async () => {
+            await signOut(auth);
+            await signInAnonymously(auth);
+            showToast('تم تسجيل الخروج من لوحة التحكم');
+        });
+
+        // ==================== RENDER PUBLIC UI ====================
+        function renderAllPublic() {
+            renderSettings();
+            renderHighRanks();
+            renderTopSoldiers();
+            renderCharts();
+            renderEvents();
+            renderPolls();
+            renderCandidates();
+            renderApplications();
+        }
+
+        function renderSettings() {
+            const s = state.settings;
+            const tickerBar = document.getElementById('news-ticker-bar');
+            tickerBar.style.display = s.tickerEnabled ? 'flex' : 'none';
+            document.getElementById('news-ticker-text').textContent = s.tickerText || '';
+            document.getElementById('army-rating-value').textContent = s.armyRating ?? 0;
+
+            ['discord', 'whatsapp', 'facebook', 'tiktok', 'youtube'].forEach(key => {
+                const el = document.getElementById(`social-${key}`);
+                if (el) el.href = s[key] || '#';
+            });
+        }
+
+        function renderHighRanks() {
+            const grid = document.getElementById('high-ranks-grid');
+            if (!state.highRanks.length) {
+                grid.innerHTML = `<p class="text-gray-500 col-span-full text-center py-6">لا توجد أسماء مسجلة حالياً.</p>`;
+                return;
+            }
+            grid.innerHTML = state.highRanks.map(r => `
+                <div class="mil-card rounded-2xl p-4 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-xl flex items-center justify-center text-lg shadow-inner border" style="background:${r.color}20; color:${r.color}; border-color:${r.color}55">
+                            <i class="fa-solid fa-crown"></i>
+                        </div>
+                        <span class="font-extrabold text-white text-lg">${r.name}</span>
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-xs font-black border shrink-0" style="background:${r.color}20; color:${r.color}; border-color:${r.color}60">
+                        ${r.role}
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        function renderTopSoldiers() {
+            const list = document.getElementById('top-soldiers-list');
+            const top10 = state.topSoldiers.slice(0, 10);
+            if (!top10.length) {
+                list.innerHTML = `<p class="text-gray-500 col-span-full text-center py-6">لا يوجد جنود مضافون حالياً.</p>`;
+                return;
+            }
+            list.innerHTML = top10.map((s, idx) => {
+                let top3Badge = '';
+                const rankPos = s.top3 || (idx < 3 ? idx + 1 : 0);
+                if (rankPos === 1) top3Badge = `<span class="bg-amber-500/20 text-amber-400 border border-amber-400/50 text-[11px] font-black px-2 py-0.5 rounded-full flex items-center gap-1"><i class="fa-solid fa-crown"></i> #1</span>`;
+                else if (rankPos === 2) top3Badge = `<span class="bg-slate-300/20 text-slate-200 border border-slate-300/50 text-[11px] font-black px-2 py-0.5 rounded-full flex items-center gap-1"><i class="fa-solid fa-medal"></i> #2</span>`;
+                else if (rankPos === 3) top3Badge = `<span class="bg-orange-700/25 text-orange-400 border border-orange-500/50 text-[11px] font-black px-2 py-0.5 rounded-full flex items-center gap-1"><i class="fa-solid fa-award"></i> #3</span>`;
+
+                return `
+                <div class="mil-card rounded-xl p-3.5 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-lg bg-[#1e271e] text-[#d4af37] font-black text-sm flex items-center justify-center border border-[#d4af37]/30">${idx + 1}</span>
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="font-bold text-white">${s.name}</span>
+                                ${top3Badge}
+                            </div>
+                            <span class="inline-block mt-1 bg-sky-600/20 text-sky-300 border border-sky-500/40 text-[10px] font-bold px-2 py-0.5 rounded">
+                                رتبة جندي: ${s.level ?? 0}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="text-left">
+                        <span class="text-xl font-black text-orange-400">${s.rating}</span>
+                        <span class="text-[10px] text-gray-500 block">تقييم</span>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderCharts() {
+            const top10 = state.topSoldiers.slice(0, 10);
+            const barCtx = document.getElementById('soldiersBarChart');
+            if (barCtx) {
+                if (barChartInstance) barChartInstance.destroy();
+                barChartInstance = new Chart(barCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: top10.map(s => s.name),
+                        datasets: [{
+                            label: 'التقييم',
+                            data: top10.map(s => s.rating),
+                            backgroundColor: ['#d4af37','#cbd5e1','#cd7f32','#10b981','#3b82f6','#8b5cf6','#f59e0b','#ec4899','#14b8a6','#f97316'],
+                            borderRadius: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true, max: 100, grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#9ca3af' } },
+                            x: { grid: { display: false }, ticks: { color: '#e5e7eb', font: { family: 'Cairo', weight: 'bold' } } }
+                        }
+                    }
+                });
+            }
+
+            const gaugeCtx = document.getElementById('armyGaugeChart');
+            if (gaugeCtx) {
+                if (gaugeChartInstance) gaugeChartInstance.destroy();
+                const val = Math.min(100, Math.max(0, Number(state.settings.armyRating || 0)));
+                gaugeChartInstance = new Chart(gaugeCtx, {
+                    type: 'doughnut',
+                    data: {
+                        datasets: [{
+                            data: [val, 100 - val],
+                            backgroundColor: ['#d4af37', 'rgba(255,255,255,0.08)'],
+                            borderWidth: 0,
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '76%',
+                        plugins: { tooltip: { enabled: false }, legend: { display: false } }
+                    }
+                });
+            }
+        }
+
+        function renderEvents() {
+            const evList = document.getElementById('events-list');
+            const trList = document.getElementById('trainings-list');
+            const evs = state.events.filter(e => e.type === 'فعالية');
+            const trs = state.events.filter(e => e.type === 'تدريب');
+
+            const cardHtml = (item, isEvent) => `
+                <div class="mil-card rounded-2xl overflow-hidden flex flex-col md:flex-row">
+                    <img src="${item.image || 'https://placehold.co/400x260/182018/d4af37?text=Army+Hills'}" onerror="this.src='https://placehold.co/400x260/182018/d4af37?text=Army+Hills'" class="w-full md:w-64 h-48 md:h-auto object-cover shrink-0">
+                    <div class="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
+                                <span class="${isEvent ? 'bg-orange-600/20 text-orange-400 border-orange-500/40' : 'bg-emerald-600/20 text-emerald-400 border-emerald-500/40'} border text-xs font-black px-3 py-1 rounded-full">${item.type}</span>
+                                <span class="text-xs text-[#d4af37] font-bold"><i class="fa-regular fa-clock ml-1"></i>${item.date || ''}</span>
+                            </div>
+                            <h3 class="text-xl font-black text-white mb-2">${item.title}</h3>
+                            <p class="text-gray-300 text-sm leading-relaxed">${item.description || ''}</p>
+                        </div>
+                    </div>
+                </div>`;
+
+            evList.innerHTML = evs.length ? evs.map(e => cardHtml(e, true)).join('') : `<p class="text-gray-500 py-4">لا توجد فعاليات حالياً.</p>`;
+            trList.innerHTML = trs.length ? trs.map(e => cardHtml(e, false)).join('') : `<p class="text-gray-500 py-4">لا توجد تدريبات حالياً.</p>`;
+        }
+
+        function renderPolls() {
+            const list = document.getElementById('polls-list');
+            if (!state.polls.length) {
+                list.innerHTML = `<p class="text-gray-500 col-span-full py-4">لا توجد تصويتات حالياً.</p>`;
+                return;
+            }
+            list.innerHTML = state.polls.map(p => {
+                const total = (p.support||0) + (p.reject||0) + (p.abstain||0);
+                const sPct = total ? Math.round(((p.support||0)/total)*100) : 0;
+                const rPct = total ? Math.round(((p.reject||0)/total)*100) : 0;
+                const aPct = total ? Math.round(((p.abstain||0)/total)*100) : 0;
+                const voted = state.votedIds.has('poll_' + p.id);
+                return `
+                <div class="mil-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+                    <h3 class="text-lg font-extrabold text-white">${p.question}</h3>
+                    <div class="space-y-2 text-xs font-bold">
+                        <div class="flex justify-between text-emerald-400"><span>أؤيد</span><span>${p.support||0} (${sPct}%)</span></div>
+                        <div class="h-2 bg-white/10 rounded-full overflow-hidden"><div class="h-full bg-emerald-500 transition-all" style="width:${sPct}%"></div></div>
+                        <div class="flex justify-between text-red-400"><span>أرفض</span><span>${p.reject||0} (${rPct}%)</span></div>
+                        <div class="h-2 bg-white/10 rounded-full overflow-hidden"><div class="h-full bg-red-500 transition-all" style="width:${rPct}%"></div></div>
+                        <div class="flex justify-between text-gray-400"><span>أمتنع</span><span>${p.abstain||0} (${aPct}%)</span></div>
+                        <div class="h-2 bg-white/10 rounded-full overflow-hidden"><div class="h-full bg-gray-400 transition-all" style="width:${aPct}%"></div></div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 pt-2">
+                        <button ${voted?'disabled':''} onclick="window.initiateVote('poll','${p.id}','support')" class="py-2 rounded-xl text-xs font-black transition ${voted?'bg-white/5 text-gray-500 cursor-not-allowed':'bg-emerald-600/20 hover:bg-emerald-600 text-emerald-400 hover:text-white border border-emerald-500/40'}">أؤيد</button>
+                        <button ${voted?'disabled':''} onclick="window.initiateVote('poll','${p.id}','reject')" class="py-2 rounded-xl text-xs font-black transition ${voted?'bg-white/5 text-gray-500 cursor-not-allowed':'bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white border border-red-500/40'}">أرفض</button>
+                        <button ${voted?'disabled':''} onclick="window.initiateVote('poll','${p.id}','abstain')" class="py-2 rounded-xl text-xs font-black transition ${voted?'bg-white/5 text-gray-500 cursor-not-allowed':'bg-gray-600/20 hover:bg-gray-600 text-gray-300 hover:text-white border border-gray-500/40'}">أمتنع</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderCandidates() {
+            const grid = document.getElementById('candidates-grid');
+            if (!state.candidates.length) {
+                grid.innerHTML = `<p class="text-gray-500 col-span-full text-center py-8">لا يوجد مرشحون حالياً.</p>`;
+                return;
+            }
+            const maxVotes = Math.max(1, ...state.candidates.map(c => c.votes || 0));
+            grid.innerHTML = state.candidates.map(c => {
+                const pct = Math.round(((c.votes||0) / maxVotes) * 100);
+                const voted = state.votedIds.has('cand_' + c.id);
+                return `
+                <div class="mil-card rounded-2xl overflow-hidden flex flex-col">
+                    <img src="${c.image || 'https://placehold.co/400x300/182018/d4af37?text=Soldier'}" onerror="this.src='https://placehold.co/400x300/182018/d4af37?text=Soldier'" class="w-full h-56 object-cover">
+                    <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xl font-black text-white">${c.name}</h3>
+                            <span class="bg-[#d4af37]/20 text-[#d4af37] text-xs font-black px-3 py-1 rounded-full">${c.votes||0} صوت</span>
+                        </div>
+                        <div class="w-full h-3 bg-white/10 rounded-full overflow-hidden">
+                            <div class="h-full bg-gradient-to-l from-[#d4af37] to-orange-500 transition-all duration-500" style="width:${pct}%"></div>
+                        </div>
+                        <button ${voted?'disabled':''} onclick="window.initiateVote('candidate','${c.id}','vote')" class="w-full py-2.5 rounded-xl font-black text-sm transition ${voted?'bg-white/5 text-gray-500 cursor-not-allowed':'bg-gradient-to-l from-[#d4af37] to-amber-600 text-black hover:brightness-110'}">
+                            ${voted ? 'تم التصويت ✓' : 'تصويت'}
+                        </button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderApplications() {
+            const grid = document.getElementById('applications-grid');
+            if (!state.applications.length) {
+                grid.innerHTML = `<p class="text-gray-500 col-span-full text-center py-8">لا توجد تقديمات مفتوحة حالياً.</p>`;
+                return;
+            }
+            grid.innerHTML = state.applications.map(a => `
+                <div class="mil-card rounded-2xl overflow-hidden flex flex-col">
+                    <img src="${a.image || 'https://placehold.co/500x300/182018/10b981?text=Recruitment'}" onerror="this.src='https://placehold.co/500x300/182018/10b981?text=Recruitment'" class="w-full h-48 object-cover">
+                    <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+                        <div>
+                            <h3 class="text-xl font-black text-white mb-2">${a.title}</h3>
+                            <p class="text-gray-300 text-sm">${a.description || ''}</p>
+                        </div>
+                        <a href="${a.link || '#'}" target="_blank" rel="noopener" class="w-full text-center bg-emerald-600 hover:bg-emerald-500 text-white font-black py-2.5 rounded-xl transition block">
+                            قدّم الآن <i class="fa-solid fa-arrow-up-right-from-square mr-1 text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==================== ANTI-CHEAT VOTING ====================
+        window.initiateVote = (type, id, choice) => {
+            const key = (type === 'poll' ? 'poll_' : 'cand_') + id;
+            if (state.votedIds.has(key)) {
+                showToast('لقد قمت بالتصويت هنا مسبقاً!', true);
+                return;
+            }
+            pendingVote = { type, id, choice, key };
+            document.getElementById('voter-name').value = '';
+            document.getElementById('voter-rank').value = '';
+            const modal = document.getElementById('vote-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        document.getElementById('vote-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!pendingVote) return;
+            const name = document.getElementById('voter-name').value.trim();
+            const rank = document.getElementById('voter-rank').value.trim();
+            if (!name || !rank) return;
+
+            const { type, id, choice, key } = pendingVote;
+            const voterEntry = { name, rank, choice, timestamp: new Date().toLocaleString('ar-EG') };
+
+            try {
+                if (type === 'poll') {
+                    const p = state.polls.find(x => x.id === id);
+                    if (p) {
+                        const voters = Array.isArray(p.voters) ? [...p.voters, voterEntry] : [voterEntry];
+                        const updateObj = { voters, [choice]: (p[choice] || 0) + 1 };
+                        if (db && currentUser) await updateDoc(pubDoc('polls', id), updateObj);
+                        else { Object.assign(p, updateObj); renderPolls(); }
+                    }
+                } else {
+                    const c = state.candidates.find(x => x.id === id);
+                    if (c) {
+                        const voters = Array.isArray(c.voters) ? [...c.voters, voterEntry] : [voterEntry];
+                        const updateObj = { voters, votes: (c.votes || 0) + 1 };
+                        if (db && currentUser) await updateDoc(pubDoc('candidates', id), updateObj);
+                        else { Object.assign(c, updateObj); renderCandidates(); }
+                    }
+                }
+                state.votedIds.add(key);
+                closeVoteModal();
+                showToast('شكراً لك! تم توثيق صوتك بنجاح.');
+            } catch (err) {
+                showToast('حدث خطأ أثناء حفظ التصويت', true);
+                console.error(err);
+            }
+        });
+
+        // ==================== ADMIN DASHBOARD CRUD ====================
+        document.querySelectorAll('.admin-tab').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.admin-tab').forEach(b => {
+                    b.className = 'admin-tab px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-gray-300 hover:bg-white/5 shrink-0';
+                });
+                btn.className = 'admin-tab px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[#d4af37] text-black shrink-0';
+                renderAdminTab(btn.dataset.tab);
+            });
+        });
+
+        function renderAdminTab(tab) {
+            const c = document.getElementById('admin-tab-content');
+            if (!isAdmin) return;
+
+            if (tab === 'settings') {
+                const s = state.settings;
+                c.innerHTML = `
+                <form id="admin-settings-form" class="space-y-4 max-w-2xl">
+                    <h3 class="text-lg font-black text-[#d4af37]">الإعدادات العامة وشريط الأخبار</h3>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1">نص شريط الأخبار العاجلة</label>
+                        <input id="set-ticker" value="${s.tickerText||''}" class="w-full bg-[#0b0e0b] border border-white/15 rounded-xl px-4 py-2 text-white">
+                    </div>
+                    <label class="flex items-center gap-2 text-sm font-bold text-white cursor-pointer">
+                        <input type="checkbox" id="set-ticker-on" ${s.tickerEnabled?'checked':''} class="w-4 h-4 accent-[#d4af37]"> تفعيل شريط الأخبار
+                    </label>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1">التقييم العام للجيش (0 - 100)</label>
+                        <input type="number" min="0" max="100" id="set-rating" value="${s.armyRating??92}" class="w-32 bg-[#0b0e0b] border border-white/15 rounded-xl px-4 py-2 text-white">
+                    </div>
+                    <h4 class="text-sm font-black text-[#d4af37] pt-3">روابط السوشيال ميديا</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input id="set-discord" placeholder="Discord URL" value="${s.discord||''}" class="bg-[#0b0e0b] border border-white/15 rounded-xl px-3 py-2 text-white text-sm">
+                        <input id="set-whatsapp" placeholder="WhatsApp URL" value="${s.whatsapp||''}" class="bg-[#0b0e0b] border border-white/15 rounded-xl px-3 py-2 text-white text-sm">
+                        <input id="set-facebook" placeholder="Facebook URL" value="${s.facebook||''}" class="bg-[#0b0e0b] border border-white/15 rounded-xl px-3 py-2 text-white text-sm">
+                        <input id="set-tiktok" placeholder="TikTok URL" value="${s.tiktok||''}" class="bg-[#0b0e0b] border border-white/15 rounded-xl px-3 py-2 text-white text-sm">
+                        <input id="set-youtube" placeholder="YouTube URL" value="${s.youtube||''}" class="bg-[#0b0e0b] border border-white/15 rounded-xl px-3 py-2 text-white text-sm">
+                    </div>
+                    <button type="submit" class="bg-[#d4af37] text-black font-black px-6 py-2.5 rounded-xl">حفظ الإعدادات</button>
+                </form>`;
+                document.getElementById('admin-settings-form').onsubmit = async (e) => {
+                    e.preventDefault();
+                    await setDoc(pubDoc('settings', 'main'), {
+                        tickerText: document.getElementById('set-ticker').value,
+                        tickerEnabled: document.getElementById('set-ticker-on').checked,
+                        armyRating: Number(document.getElementById('set-rating').value),
+                        discord: document.getElementById('set-discord').value,
+                        whatsapp: document.getElementById('set-whatsapp').value,
+                        facebook: document.getElementById('set-facebook').value,
+                        tiktok: document.getElementById('set-tiktok').value,
+                        youtube: document.getElementById('set-youtube').value
+                    });
+                    showToast('تم حفظ الإعدادات');
+                };
+            }
+
+            else if (tab === 'ranks') {
+                c.innerHTML = `
+                <form id="add-rank-form" class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-[#151c15] p-4 rounded-xl">
+                    <input id="rk-name" required placeholder="الاسم" class="bg-[#0b0e0b] border border-white/15 rounded-lg px-3 py-2 text-white text-sm">
+                    <select id="rk-role" class="bg-[#0b0e0b] border border-white/15 rounded-lg px-3 py-2 text-white text-sm">
+                        <option value="قائد الجيش">قائد الجيش</option>
+                        <option value="نائب الجيش">نائب الجيش</option>
+                        <option value="عقيد عام">عقيد عام</option>
+                        <option value="فريق">فريق</option>
+                        <option value="لواء">لواء</option>
+                    </select>
+                    <input id="rk-color" type="color" value="#d4af37" class="w-full h-10 bg-[#0b0e0b] border border-white/15 rounded-lg cursor-pointer">
+                    <button type="submit" class="bg-[#d4af37] text-black font-black rounded-lg text-sm">+ إضافة</button>
+                </form>
+                <div class="space-y-2">
+                    ${state.highRanks.map(r => `
+                        <div class="flex items-center justify-between bg-[#151c15] p-3 rounded-xl">
+                            <span class="font-bold text-white">${r.name} — <span style="color:${r.color}">${r.role}</span></span>
+                            <button onclick="window.adminDel('highRanks','${r.id}','ranks')" class="text-red-400 hover:text-red-300 text-xs font-bold">حذف</button>
+                        </div>`).join('')}
+                </div>`;
+                document.getElementById('add-rank-form').onsubmit = async (e) => {
+                    e.preventDefault();
+                    await addDoc(pubCol('highRanks'), {
+                        name: document.getElementById('rk-name').value,
+                        role: document.getElementById('rk-role').value,
+                        color: document.getElementById('rk-color').value,
+                        order: state.highRanks.length + 1
+                    });
+                    showToast('تمت الإضافة');
+                    renderAdminTab('ranks');
+                };
+            }
+
+            else if (tab === 'soldiers') {
+                c.innerHTML = `
+                <form id="add-sol-form" class="grid grid-cols-1 sm:grid-cols-5 gap-3 bg-[#151c15] p-4 rounded-xl">
+                    <input id="sl-name" required placeholder="اسم الجندي" class="bg-[#0b0e0b] border border-white/15 rounded-lg px-3 py-2 text-white text-sm">
+                    <input id="sl-rating" type="number" min="0" max="100" required placeholder="التقييم (0-100)" class="bg-[#0b0e0b] border border-white/15 rounded-lg px-3 py-2 text-white text-sm">
+                    <input id="sl-level" type="number" min="0" max="8" required placeholder="الرتبة (0-8)" class="bg-[#0b0e0b] border border-white/15 rounded-lg px-3 py-2 text-white text-sm">
+                    <select id="sl-top3" class="bg-[#0b0e0b] border border-white/15 rounded-lg px-3 py-2 text-white text-sm">
+                        <option value="0">عادي</option>
+                        <option value="1">تاج #1</option>
+                        <option value="2">تاج #2</option>
+                        <option value="3">تاج #3</option>
+                    </select>
+                    <button type="submit" class="bg-[#d4af37] text-black font-black rounded-lg text-sm">+ إضافة</button>
+                </form>
+                <div class="space-y-2">
+                    ${state.topSoldiers.map(s => `
+                        <div class="flex items-center justify-between bg-[#151c15] p-3 rounded-xl text-sm">
+                            <span class="font-bold text-white">${s.name} | تقييم: ${s.rating} | رتبة: ${s.level}</span>
+                            <button onclick="window.adminDel('topSoldiers','${s.id}','soldiers')" class="text-red-400 text-xs font-bold">حذف</button>
+                        </div>`).join('')}
+                </div>`;
+                document.getElementById('add-sol-form').onsubmit = async (e) => {
+                    e.preventDefault();
+                    await addDoc(pubCol('topSoldiers'), {
+                        name: document.getElementById('sl-name').value,
+                        rating: Number(document.getElementById('sl-rating').value),
+                        level: Number(document.getElementById('sl-level').value),
+                        top3: Number(document.getElementById('sl-top3').value)
+                    });
+                    showToast('تمت إضافة الجندي');
+                    renderAdminTab('soldiers');
+                };
+            }
+
+            else if (tab === 'events') {
+                c.innerHTML = `
+                <form id="add-ev-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#151c15] p-4 rounded-xl">
+                    <select id="ev-type" class="bg-[#0b0e0b] border border-white/15 rounded-lg px-3 py-2 text-white text-sm">
+                        <option value="فعالية">فعالية</option>
+                        <option value="تدريب">تدريب</option>
+                    </select>
+                    <input id="ev-title" required placeholder="العنوان" class="bg-[#0b0e0b] border border-white/15 rounded-lg px-3 py-2 text-white text-sm">
+                    <input id="ev-date" required placeholder="الموعد" class="bg-[#0b0e0b] border border-white/15 rounded-lg px-3 py-2 text-white text-sm">
+                    <input id="ev-img" placeholder="رابط الصورة" class="bg-[#0b0e0b] border border-white/15 rounded-lg px-3 py-2 text-white text-sm">
+                    <textarea id="ev-desc" placeholder="الوصف" class="sm:col-span-2 bg-[#0b0e0b] border border-white/15 rounded-lg px-3 py-2 text-white text-sm"></textarea>
+                    <button type="submit" class="sm:col-span-2 bg-[#d4af37] text-black font-black py-2 rounded-lg text-sm">+ نشر</button>
+                </form>
+                <div class="space-y-2">
+                    ${state.events.map(ev => `
+                        <div class="flex items-center justify-between bg-[#151c15] p-3 rounded-xl text-sm">
+                            <span class="font-bold text-white">[${ev.type}] ${ev.title}</span>
+                            <button onclick="window.adminDel('events','${ev.id}','events')" class="text-red-400 text-xs font-bold">حذف</button>
+                        </div>`).join('')}
+                </div>`;
+                document.getElementById('add-ev-form').onsubmit = async (e) => {
+                    e.preventDefault();
+                    await addDoc(pubCol('events'), {
+                        type: document.getElementById('ev-type').value,
+                        title: document.getElementById('ev-title').value,
+                        date: document.getElementById('ev-date').value,
+                        image: document.getElementById('ev-img').value,
+                        description: document.getElementById('ev-desc').value
+                    });
+                    showToast('تم النشر');
+                    renderAdminTab('events');
+                };
+            }
+
+            else if (tab === 'polls') {
+                c.innerHTML = `
+                <form id="add-poll-form" class="flex gap-3 bg-[#151c15] p-4 rounded-xl">
+                    <input id="pl-q" required placeholder="اكتب نص الاقتراح..." class="flex-1 bg-[#0b0e0b] border border-white/15 rounded-lg px-3 py-2 text-white text-sm">
+                    <button type="submit" class="bg-[#d4af37] text-black font-black px-5 rounded-lg text-sm">+ إضافة</button>
+                </form>
+                <div class="space-y-2">
+                    ${state.polls.map(p => `
+                        <div class="flex items-center justify-between bg-[#151c15] p-3 rounded-xl text-sm gap-2 flex-wrap">
+                            <span class="font-bold text-white">${p.question}</span>
+                            <div class="flex gap-2">
+                                <button onclick="window.viewVoters('poll','${p.id}')" class="bg-sky-600/20 text-sky-400 px-3 py-1 rounded-lg text-xs font-bold">عرض المصوّتين (${(p.voters||[]).length})</button>
+                                <button onclick="window.adminDel('polls','${p.id}','polls')" class="text-red-400 text-xs font-bold">حذف</button>
+                            </div>
+                        </div>`).join('')}
+                </div>`;
+                document.getElementById('add-poll-form').onsubmit = async (e) => {
+                    e.preventDefault();
+                    await addDoc(pubCol('polls'), { question: document.getElementById('pl-q').value, support: 0, reject: 0, abstain: 0, voters: [] });
+                    showToast('تمت إضافة التصويت');
+                    renderAdminTab('polls');
+                };
+            }
+
+            else if (tab === 'candidates') {
+                c.innerHTML = `
+                <form id="add-cand-form" class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-[#151c15] p-4 rounded-xl">
+                    <input id="cd-name" required placeholder="اسم المرشح" class="bg-[#0b0e0b] border border-white/15 rounded-lg px-3 py-2 text-white text-sm">
+                    <input id="cd-img" placeholder="رابط الصورة" class="bg-[#0b0e0b] border border-white/15 rounded-lg px-3 py-2 text-white text-sm">
+                    <button type="submit" class="bg-[#d4af37] text-black font-black rounded-lg text-sm">+ إضافة مرشح</button>
+                </form>
+                <div class="space-y-2">
+                    ${state.candidates.map(cd => `
+                        <div class="flex items-center justify-between bg-[#151c15] p-3 rounded-xl text-sm gap-2 flex-wrap">
+                            <span class="font-bold text-white">${cd.name} (${cd.votes||0} صوت)</span>
+                            <div class="flex gap-2">
+                                <button onclick="window.viewVoters('candidate','${cd.id}')" class="bg-sky-600/20 text-sky-400 px-3 py-1 rounded-lg text-xs font-bold">عرض المصوّتين</button>
+                                <button onclick="window.adminDel('candidates','${cd.id}','candidates')" class="text-red-400 text-xs font-bold">حذف</button>
+                            </div>
+                        </div>`).join('')}
+                </div>`;
+                document.getElementById('add-cand-form').onsubmit = async (e) => {
+                    e.preventDefault();
+                    await addDoc(pubCol('candidates'), { name: document.getElementById('cd-name').value, image: document.getElementById('cd-img').value, votes: 0, voters: [] });
+                    showToast('تمت الإضافة');
+                    renderAdminTab('candidates');
+                };
+            }
+
+            else if (tab === 'applications') {
+                c.innerHTML = `
+                <form id="add-app-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#151c15] p-4 rounded-xl">
+                    <input id="ap-title" required placeholder="عنوان التقديم" class="bg-[#0b0e0b] border border-white/15 rounded-lg px-3 py-2 text-white text-sm">
+                    <input id="ap-link" required placeholder="رابط موقع التقديم" class="bg-[#0b0e0b] border border-white/15 rounded-lg px-3 py-2 text-white text-sm">
+                    <input id="ap-img" placeholder="رابط الصورة" class="bg-[#0b0e0b] border border-white/15 rounded-lg px-3 py-2 text-white text-sm">
+                    <input id="ap-desc" placeholder="وصف مختصر" class="bg-[#0b0e0b] border border-white/15 rounded-lg px-3 py-2 text-white text-sm">
+                    <button type="submit" class="sm:col-span-2 bg-[#d4af37] text-black font-black py-2 rounded-lg text-sm">+ نشر إعلان تقديم</button>
+                </form>
+                <div class="space-y-2">
+                    ${state.applications.map(a => `
+                        <div class="flex items-center justify-between bg-[#151c15] p-3 rounded-xl text-sm">
+                            <span class="font-bold text-white">${a.title}</span>
+                            <button onclick="window.adminDel('applications','${a.id}','applications')" class="text-red-400 text-xs font-bold">حذف</button>
+                        </div>`).join('')}
+                </div>`;
+                document.getElementById('add-app-form').onsubmit = async (e) => {
+                    e.preventDefault();
+                    await addDoc(pubCol('applications'), {
+                        title: document.getElementById('ap-title').value,
+                        link: document.getElementById('ap-link').value,
+                        image: document.getElementById('ap-img').value,
+                        description: document.getElementById('ap-desc').value
+                    });
+                    showToast('تم نشر إعلان التقديم');
+                    renderAdminTab('applications');
+                };
+            }
+        }
+
+        window.adminDel = async (colName, id, tab) => {
+            if (!isAdmin) return;
+            await deleteDoc(pubDoc(colName, id));
+            showToast('تم الحذف');
+            renderAdminTab(tab);
+        };
+
+        window.viewVoters = (type, id) => {
+            const item = type === 'poll' ? state.polls.find(x => x.id === id) : state.candidates.find(x => x.id === id);
+            const voters = item?.voters || [];
+            const choiceMap = { support: 'أؤيد', reject: 'أرفض', abstain: 'أمتنع', vote: 'تصويت للأفضل' };
+            document.getElementById('voters-log-title').textContent = `سجل المصوّتين (${voters.length})`;
+            document.getElementById('voters-log-body').innerHTML = voters.length ? `
+                <table class="w-full text-right text-sm border-collapse">
+                    <thead>
+                        <tr class="border-b border-white/15 text-[#d4af37]">
+                            <th class="py-2 px-2">الاسم باللعبة</th>
+                            <th class="py-2 px-2">الرتبة</th>
+                            <th class="py-2 px-2">الاختيار</th>
+                            <th class="py-2 px-2">الوقت</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${voters.map(v => `
+                            <tr class="border-b border-white/5 text-gray-200">
+                                <td class="py-2 px-2 font-bold">${v.name}</td>
+                                <td class="py-2 px-2">${v.rank}</td>
+                                <td class="py-2 px-2 text-emerald-400 font-bold">${choiceMap[v.choice]||v.choice}</td>
+                                <td class="py-2 px-2 text-xs text-gray-400">${v.timestamp||''}</td>
+                            </tr>`).join('')}
+                    </tbody>
+                </table>` : `<p class="text-gray-500 text-center py-8">لا يوجد مصوّتون مسجلون بعد.</p>`;
+            const m = document.getElementById('voters-log-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        };
+
+        initFirebase();
+    </script>
+</body>
+</html>
