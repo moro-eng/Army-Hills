@@ -194,12 +194,13 @@
                 <video
                     id="hero-bg-video"
                     class="absolute inset-0 w-full h-full object-cover"
-                    src="video_1.mp4"
                     autoplay
                     loop
                     muted
                     playsinline
                     preload="auto">
+                    <source src="https://raw.githubusercontent.com/moro-eng/Army-Hills/main/video_1.mp4" type="video/mp4">
+                    <source src="./video_1.mp4" type="video/mp4">
                 </video>
                 <div class="absolute inset-0 bg-gradient-to-t from-[#0b0e0b] via-black/35 to-black/50 pointer-events-none"></div>
                 <div class="relative z-10 text-center px-4 select-none">
@@ -503,6 +504,13 @@
 
     <!-- ==================== FIREBASE & APP LOGIC ==================== -->
     <script type="module">
+        // Force background video playback (handles strict browser autoplay policies)
+        const heroVideo = document.getElementById('hero-bg-video');
+        if (heroVideo) {
+            heroVideo.muted = true;
+            heroVideo.play().catch(() => {});
+        }
+
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
